@@ -91,7 +91,7 @@ class bitwarden(kp.Plugin):
         self.AUTO_START_SERVER = settings.get_bool(
             "auto_start_server",
             section="bitwarden",
-            fallback=False)
+            fallback=True)
         self.UNLOCK_METHOD = settings.get_stripped(
             "unlock_method",
             section="bitwarden",
@@ -420,7 +420,8 @@ class bitwarden(kp.Plugin):
     def on_execute(self, item, action):
         # lock / unlock
         if item.category() == self.ITEMCAT_LOCK:
-            conn = http.client.HTTPConnection("localhost", 8087)
+            parsed = urllib.parse.urlparse(self.API_URL)
+            conn = http.client.HTTPConnection(parsed.hostname, parsed.port or 80)
             payload = ''
             headers = {}
             conn.request("POST", "/lock", payload, headers)
